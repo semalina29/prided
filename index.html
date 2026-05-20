@@ -1,0 +1,1408 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PRIDE — Командный дашборд проекта</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0E0D0B;
+    --bg-2: #15130F;
+    --bg-3: #1C1A15;
+    --card: #1A1813;
+    --line: #2A271F;
+    --line-2: #3A3528;
+    --text: #ECE6D6;
+    --text-2: #B5AC95;
+    --text-3: #7A7361;
+    --gold: #C9A961;
+    --gold-bright: #E0BE74;
+    --gold-deep: #8A7340;
+    --rust: #A04D2A;
+    --blood: #6B2418;
+    --green: #6B8E4E;
+    --shadow: 0 20px 60px -20px rgba(0,0,0,0.6);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Manrope', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    font-size: 16px;
+    font-weight: 400;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at 20% 0%, rgba(201, 169, 97, 0.06), transparent 50%),
+      radial-gradient(ellipse at 80% 100%, rgba(160, 77, 42, 0.04), transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 40px;
+  }
+
+  /* ===== HEADER ===== */
+  header {
+    padding: 80px 0 60px;
+    border-bottom: 1px solid var(--line);
+    position: relative;
+  }
+
+  .header-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 60px;
+    font-size: 12px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-3);
+    font-weight: 600;
+  }
+
+  .header-meta .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .header-meta .dot {
+    width: 8px;
+    height: 8px;
+    background: var(--gold);
+    border-radius: 50%;
+    box-shadow: 0 0 12px var(--gold);
+  }
+
+  .logotype {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(70px, 12vw, 180px);
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    line-height: 0.9;
+    color: var(--text);
+    margin-bottom: 30px;
+  }
+
+  .logotype .accent {
+    color: var(--gold);
+    font-style: italic;
+  }
+
+  .header-sub {
+    font-size: 18px;
+    color: var(--text-2);
+    max-width: 700px;
+    line-height: 1.7;
+    margin-bottom: 40px;
+  }
+
+  .header-credo {
+    border-left: 2px solid var(--gold);
+    padding: 16px 24px;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 24px;
+    font-style: italic;
+    color: var(--text);
+    max-width: 800px;
+  }
+
+  /* ===== NAVIGATION ===== */
+  nav.tabs {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(14, 13, 11, 0.95);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--line);
+    padding: 16px 0;
+  }
+
+  .tabs-inner {
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .tabs-inner::-webkit-scrollbar { display: none; }
+
+  .tab-btn {
+    background: transparent;
+    color: var(--text-3);
+    border: none;
+    padding: 12px 20px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-radius: 6px;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+
+  .tab-btn:hover {
+    color: var(--text);
+    background: var(--bg-2);
+  }
+
+  .tab-btn.active {
+    color: var(--bg);
+    background: var(--gold);
+  }
+
+  /* ===== SECTIONS ===== */
+  section.tab-content {
+    display: none;
+    padding: 80px 0;
+    min-height: 80vh;
+  }
+
+  section.tab-content.active { display: block; }
+
+  .section-eyebrow {
+    display: inline-block;
+    font-size: 12px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-weight: 700;
+    margin-bottom: 16px;
+  }
+
+  .section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 64px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+    margin-bottom: 24px;
+    color: var(--text);
+  }
+
+  .section-lead {
+    font-size: 19px;
+    color: var(--text-2);
+    max-width: 800px;
+    line-height: 1.7;
+    margin-bottom: 60px;
+  }
+
+  /* ===== TYPOGRAPHY ===== */
+  h3 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 36px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    margin: 60px 0 24px;
+    color: var(--text);
+  }
+
+  h4 {
+    font-family: 'Manrope', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin: 32px 0 14px;
+  }
+
+  h5 {
+    font-family: 'Manrope', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    margin: 20px 0 10px;
+  }
+
+  p {
+    color: var(--text-2);
+    margin-bottom: 16px;
+    line-height: 1.75;
+  }
+
+  p strong, .strong {
+    color: var(--text);
+    font-weight: 700;
+  }
+
+  ul.styled, ol.styled {
+    margin: 16px 0 24px;
+    padding-left: 0;
+    list-style: none;
+  }
+
+  ul.styled li, ol.styled li {
+    color: var(--text-2);
+    padding: 8px 0 8px 28px;
+    position: relative;
+    line-height: 1.7;
+  }
+
+  ul.styled li::before {
+    content: '◆';
+    position: absolute;
+    left: 0;
+    top: 8px;
+    color: var(--gold);
+    font-size: 10px;
+  }
+
+  ol.styled { counter-reset: items; }
+  ol.styled li { counter-increment: items; padding-left: 36px; }
+  ol.styled li::before {
+    content: counter(items, decimal-leading-zero);
+    position: absolute;
+    left: 0;
+    top: 8px;
+    color: var(--gold);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+  }
+
+  /* ===== CARDS ===== */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 36px;
+    margin-bottom: 24px;
+    transition: border-color 0.3s;
+  }
+
+  .card:hover {
+    border-color: var(--line-2);
+  }
+
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+    gap: 24px;
+    margin: 40px 0;
+  }
+
+  .card-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    margin: 40px 0;
+  }
+
+  @media (max-width: 900px) {
+    .card-grid-3 { grid-template-columns: 1fr; }
+  }
+
+  /* ===== AUDIENCE CORES ===== */
+  .core-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 40px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .core-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 4px;
+    height: 100%;
+    background: var(--gold);
+  }
+
+  .core-card .core-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--gold);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .core-card h3 {
+    margin-top: 0;
+    margin-bottom: 16px;
+    font-size: 32px;
+  }
+
+  .core-card .core-age {
+    display: inline-block;
+    font-size: 12px;
+    background: var(--bg-3);
+    color: var(--gold-bright);
+    padding: 4px 10px;
+    border-radius: 4px;
+    letter-spacing: 0.05em;
+    font-weight: 600;
+    margin-bottom: 24px;
+  }
+
+  /* ===== RANK SYSTEM ===== */
+  .rank-row {
+    display: grid;
+    grid-template-columns: 80px 1fr;
+    gap: 32px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 32px 36px;
+    margin-bottom: 16px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .rank-row::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    width: 4px;
+    background: var(--gold);
+    opacity: var(--rank-opacity, 0.2);
+  }
+
+  .rank-row.r0 { --rank-opacity: 0.15; }
+  .rank-row.r1 { --rank-opacity: 0.30; }
+  .rank-row.r2 { --rank-opacity: 0.50; }
+  .rank-row.r3 { --rank-opacity: 0.70; }
+  .rank-row.r4 { --rank-opacity: 0.90; }
+  .rank-row.r5 { --rank-opacity: 1.00; }
+
+  .rank-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 64px;
+    font-weight: 700;
+    color: var(--gold-deep);
+    line-height: 0.9;
+  }
+
+  .rank-content h3 {
+    margin: 0 0 8px;
+    font-size: 36px;
+  }
+
+  .rank-content .rank-label {
+    font-size: 12px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-weight: 700;
+    margin-bottom: 16px;
+    display: block;
+  }
+
+  @media (max-width: 700px) {
+    .rank-row { grid-template-columns: 1fr; gap: 16px; padding: 24px; }
+    .rank-num { font-size: 48px; }
+    .section-title { font-size: 42px; }
+    .logotype { font-size: 70px; }
+    .container { padding: 0 20px; }
+  }
+
+  /* ===== INFO BLOCKS ===== */
+  .info-block {
+    background: var(--bg-2);
+    border-radius: 6px;
+    padding: 24px 28px;
+    margin: 16px 0;
+    border-left: 2px solid var(--gold-deep);
+  }
+
+  .info-block .label {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .info-block .content { color: var(--text); }
+
+  /* ===== QUOTE BLOCKS ===== */
+  blockquote.tezis {
+    background: linear-gradient(135deg, var(--bg-2), var(--bg-3));
+    border-left: 3px solid var(--gold);
+    padding: 24px 32px;
+    margin: 24px 0;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    font-style: italic;
+    color: var(--text);
+    line-height: 1.5;
+    border-radius: 0 6px 6px 0;
+  }
+
+  /* ===== TABLE ===== */
+  .matrix {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 32px 0;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .matrix th {
+    background: var(--bg-3);
+    color: var(--gold);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    font-weight: 700;
+    text-align: left;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--line-2);
+  }
+
+  .matrix td {
+    padding: 18px 20px;
+    border-bottom: 1px solid var(--line);
+    color: var(--text-2);
+    font-size: 14px;
+    vertical-align: top;
+  }
+
+  .matrix td:first-child {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .matrix tr:last-child td { border-bottom: none; }
+
+  /* ===== SHAPKI BLOCK ===== */
+  .shapka {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 32px;
+    margin: 16px 0;
+  }
+
+  .shapka .platform {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-weight: 700;
+    margin-bottom: 16px;
+  }
+
+  .shapka .preview {
+    background: var(--bg);
+    border: 1px solid var(--line-2);
+    border-radius: 6px;
+    padding: 24px;
+    margin-top: 16px;
+    font-family: 'Manrope', sans-serif;
+  }
+
+  .shapka .name {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+
+  .shapka .bio-line {
+    font-size: 15px;
+    color: var(--text-2);
+    line-height: 1.6;
+  }
+
+  .shapka .bio-line strong { color: var(--gold-bright); font-weight: 600; }
+
+  /* ===== CONTENT FORMULA ===== */
+  .formula-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 28px 32px;
+    margin: 16px 0;
+  }
+
+  .formula-card .formula-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 14px;
+    color: var(--gold);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .formula-card h5 {
+    margin-top: 0;
+    font-size: 20px;
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .formula-card .quote {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 18px;
+    color: var(--gold-bright);
+    padding: 12px 0;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    margin: 12px 0;
+    line-height: 1.5;
+  }
+
+  /* ===== FOOTER ===== */
+  footer {
+    border-top: 1px solid var(--line);
+    padding: 40px 0;
+    margin-top: 80px;
+    text-align: center;
+    font-size: 12px;
+    color: var(--text-3);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  footer .logo-small {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 32px;
+    color: var(--gold);
+    margin-bottom: 12px;
+    font-weight: 700;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  /* ===== UTILS ===== */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+    margin: 32px 0;
+  }
+  @media (max-width: 800px) {
+    .two-col { grid-template-columns: 1fr; }
+  }
+
+  .tag {
+    display: inline-block;
+    font-size: 11px;
+    background: var(--bg-3);
+    color: var(--text-2);
+    padding: 4px 10px;
+    border-radius: 4px;
+    margin-right: 6px;
+    letter-spacing: 0.05em;
+    font-weight: 500;
+  }
+
+  .tag.gold {
+    background: rgba(201, 169, 97, 0.12);
+    color: var(--gold-bright);
+  }
+
+  .divider {
+    height: 1px;
+    background: var(--line);
+    margin: 60px 0;
+  }
+
+  /* ===== ANIMATIONS ===== */
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  section.tab-content.active > * {
+    animation: fadeIn 0.4s ease forwards;
+  }
+
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <header>
+    <div class="header-meta">
+      <div class="badge"><span class="dot"></span>РАБОЧИЙ ДОКУМЕНТ КОМАНДЫ</div>
+      <div>ВЕРСИЯ 1.0</div>
+    </div>
+    <div class="logotype">PRIDE<span class="accent">.</span></div>
+    <p class="header-sub">Дашборд проекта Сергея Жданова. Все смыслы, аудитория, контент, продукты и иерархия в одном документе. Здесь собрано всё, на что команда опирается в работе.</p>
+    <div class="header-credo">
+      Pride — это не клуб. Это прайд. Здесь живут те, кто решил быть хищником, а не добычей.
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <div class="tabs-inner">
+      <button class="tab-btn active" data-tab="missiya">Миссия</button>
+      <button class="tab-btn" data-tab="expert">Эксперт</button>
+      <button class="tab-btn" data-tab="audience">Целевая аудитория</button>
+      <button class="tab-btn" data-tab="positioning">Позиционирование</button>
+      <button class="tab-btn" data-tab="products">Иерархия Pride</button>
+      <button class="tab-btn" data-tab="physical">Физические продукты</button>
+    </div>
+  </nav>
+
+  <!-- ===== TAB 1: МИССИЯ ===== -->
+  <section class="tab-content active" id="missiya">
+    <span class="section-eyebrow">01 / Миссия проекта</span>
+    <h1 class="section-title">Зачем мы это делаем</h1>
+    <p class="section-lead">Миссия проекта глубокая. С мужчинами по всему миру происходит то, что ведёт в никуда. Pride — это попытка остановить эту траекторию для тех, кто готов остановиться сам.</p>
+
+    <div class="card">
+      <h4>Диагноз ситуации</h4>
+      <p>То, что происходит с мужчинами сейчас — это путь в никуда. У этого пути есть конкретные симптомы, которые можно перечислить и которые подтверждены научно.</p>
+      <ul class="styled">
+        <li>Падение уровня тестостерона у мужчин фиксируется на протяжении нескольких десятилетий.</li>
+        <li>Снижение активности и количества сперматозоидов — медицинский факт.</li>
+        <li>У многих мужчин нарушения с ориентацией и идентичностью.</li>
+        <li>Сила и ресурсы общества уходят к женщинам, мужчины становятся объективно слабее.</li>
+        <li>Каждый второй мужчина живёт в депрессии или близком к ней состоянии.</li>
+        <li>Мужчина перестал быть способен размножаться, работать, чувствовать себя нормально, создавать что-то.</li>
+        <li>Мужчина не способен завоёвывать женщину и быть взрослой, независимой, сильной единицей.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h4>Причина — отсутствие ролевой модели</h4>
+      <p>Очень многих мужчин сегодня воспитывают женщины. Мамы, бабушки, учительницы в школе, преподаватели в университете. У целого поколения нет ролевой модели деда или отца, который бы чему-то научил. Они не видят живого примера мужчины, на которого можно равняться.</p>
+      <p>Это приводит к тому, что мужчина становится мелкотравчатым. Он не знает, как себя вести. Он инфантилен. Он не созидатель. Он не глава семьи. Он функция, добытчик еды, пассажир в собственной жизни.</p>
+    </div>
+
+    <div class="card">
+      <h4>Куда это ведёт</h4>
+      <p>Если ничего не менять — на горизонте матриархат вместо патриархата, отсутствие нормального размножения, цивилизационный сбой. Это не лозунг — это вектор, который виден уже сейчас в развитых странах. Россия пока в этой траектории чуть позади Запада, но движется туда же.</p>
+    </div>
+
+    <div class="card">
+      <h4>Что мы делаем</h4>
+      <p>Pride даёт мужчине возможность стать мужиком. С большими яйцами. Который решает любые проблемы. От которого тащатся женщины. Который понимает, чего хочет, и легко этого добивается. Не теоретически. На своей шкуре.</p>
+      <p>Мы не учим. Мы возвращаем мужчине его право быть собой. Через жёсткий, скандальный, бьющий контент — и через систему рангов, в которой каждый шаг это реальное движение вверх в иерархии и в жизни.</p>
+    </div>
+
+    <blockquote class="tezis">
+      Это не инфобиз. Это работа с мужской идентичностью — на одной стороне которой стоит созидание, на другой исчезновение.
+    </blockquote>
+
+    <h3>Принципиальная позиция</h3>
+    <div class="two-col">
+      <div class="card">
+        <h4>За что мы стоим</h4>
+        <ul class="styled">
+          <li>Здоровый образ жизни. Без алкоголя, табака и наркотиков как инструментов проекта.</li>
+          <li>Сильная мужская идентичность через созидание.</li>
+          <li>Семья, продолжение рода, ответственность за детей.</li>
+          <li>Патриотизм как созидательная сила, без поиска внешних врагов.</li>
+          <li>Настоящие результаты у клиентов, а не плацебо.</li>
+          <li>Жёсткая, бьющая в боль правда о состоянии современного мужчины.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h4>Чего мы не делаем</h4>
+        <ul class="styled">
+          <li>Не унижаем женщин. Не строим бренд на ненависти к ним.</li>
+          <li>Не призываем ни к чему незаконному и не оправдываем преступлений.</li>
+          <li>Не нарушаем чувства защитников Отечества и исторические святыни.</li>
+          <li>Не продвигаем алкоголь, табак, наркотики, гэмблинг.</li>
+          <li>Не продаём пустые курсы и плацебо в дорогой обёртке.</li>
+          <li>Не строим эскалацию провокаций ради виральности — мы строим долгую модель.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== TAB 2: ЭКСПЕРТ ===== -->
+  <section class="tab-content" id="expert">
+    <span class="section-eyebrow">02 / Эксперт проекта</span>
+    <h1 class="section-title">Сергей Юрьевич Жданов</h1>
+    <p class="section-lead">Личность эксперта — основа проекта. Это не теоретик и не коуч из инстаграма. Это мужик, который сам прошёл путь от охранника до миллиардных оборотов.</p>
+
+    <div class="card">
+      <h4>Биография в одной арке</h4>
+      <p>Сергей Юрьевич Жданов начинал охранником. Вёл деструктивный образ жизни — много курил, пил, имел беспорядочные половые связи. Был человеком, который по социальной траектории должен был остаться охранником на всю жизнь.</p>
+      <p>За пятнадцать лет в бизнесе он построил то, чего у большинства не будет никогда. Сегодня он действующий ресторатор с девятью крупными ресторанами и оборотом больше миллиарда рублей в год. Входит в топ-100 предпринимателей и топ-10 ресторанных проектов Поволжья. Берёт отраслевые награды и регулярно входит в рейтинги.</p>
+    </div>
+
+    <div class="card">
+      <h4>Его суть как героя проекта</h4>
+      <ul class="styled">
+        <li>Маскулинный, тестостероновый мужик. Не образ. Не имидж. Природа.</li>
+        <li>Предприниматель с реальным крупным бизнесом, который можно проверить.</li>
+        <li>40+ лет жизненного опыта, 15+ лет опыта в бизнесе.</li>
+        <li>Не получал ни одного коучингового сертификата. Не учился в школе инфобизнеса. Не имеет психологического образования.</li>
+        <li>Не теоретик. Все его знания — из практики, на своей шкуре.</li>
+        <li>Патриот. Это не маркетинг — это его настоящая позиция.</li>
+        <li>От охранника с разрушающим образом жизни до предпринимателя с миллиардным оборотом. Это даёт ему моральное право говорить с молодыми пацанами с позиции силы и опыта.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h4>Почему это сильнее аналогов на рынке</h4>
+      <p>На рынке полно экспертов-психологов, которые рассказывают, как пережить развод и поговорить с отцом. Их контент не вирусится, потому что они теоретики. Их аудитория интуитивно это считывает.</p>
+      <p>На рынке полно бизнес-коучей, которые учат «успешному успеху». Их разоблачили все, кому не лень.</p>
+      <p>Жданов — другая категория. Он действующий предприниматель, не оставивший бизнес ради инфобиза. Он не учит на теории — он показывает на своём примере. И его пример не нужно выдумывать, он есть в открытых рейтингах.</p>
+    </div>
+
+    <blockquote class="tezis">
+      От охранника с разрушающим образом жизни до предпринимателя с миллиардным оборотом. На своей шкуре. Без коучей. Без книжек.
+    </blockquote>
+
+    <h3>Что отстраивает Жданова от рынка</h3>
+    <ul class="styled">
+      <li><span class="strong">Верифицируемые регалии.</span> Маркарян — самопровозглашённый вице-чемпион, доказательств нет. Тейт — реальный чемпион, но в маргинальной лиге. У Жданова — действующий крупный бизнес, который виден в любой проверке.</li>
+      <li><span class="strong">Жизненная арка.</span> От охранника с разрушающим образом жизни до предпринимателя с миллиардным оборотом. Это самый сильный сюжет из возможных, и он у нас не выдуман.</li>
+      <li><span class="strong">Возраст и серьёзность.</span> Сорок лет — это возраст, в котором мужчина может говорить о смыслах. Маркаряну тридцать, и это видно. Жданов говорит с позиции зрелого мужика, не парня.</li>
+      <li><span class="strong">Здоровый образ жизни как пример.</span> Он сам ушёл от пьянства и курения. Это не теория, это пройденный путь.</li>
+      <li><span class="strong">Патриотическая позиция.</span> Не выученная, а настоящая. Это даёт проекту опору, которой у западных аналогов нет в принципе.</li>
+    </ul>
+  </section>
+
+  <!-- ===== TAB 3: ЦА ===== -->
+  <section class="tab-content" id="audience">
+    <span class="section-eyebrow">03 / Целевая аудитория</span>
+    <h1 class="section-title">Три ядра, на которых мы строимся</h1>
+    <p class="section-lead">Аудитория делится на три ядра. У каждого свой триггер, свой продукт и свой ценовой потолок. Распределение ресурсов проекта строится с учётом этой сегментации.</p>
+
+    <div class="card">
+      <h4>Важная корректировка к модели Маркаряна</h4>
+      <p>Маркарян изначально позиционировался на молодую и относительно небогатую аудиторию, отсюда низкие средние чеки относительно его огромных охватов. В проекте Pride мы изначально позиционируемся на ядра 2 и 3 как платёжеспособный сегмент, а ядро 1 используем как маркетинговый двигатель виральности.</p>
+    </div>
+
+    <div class="core-card">
+      <div class="core-num">Ядро № 01</div>
+      <h3>Потерянные пацаны</h3>
+      <div class="core-age">Мужчины 16–25 лет</div>
+      <p>Те самые, кто живёт в телефоне, в играх, на порно, без отцовской фигуры. Денег у них мало, но их много по количеству, и они — мотор виральности проекта.</p>
+
+      <h5>Характеристики</h5>
+      <ul class="styled">
+        <li>Денег мало — стипендия, подработка, первая работа на 30–50 тыс ₽.</li>
+        <li>Активно сидят в TikTok, Reels, Shorts, ВК Клипах. Потребляют короткий вертикальный контент.</li>
+        <li>Шерят, спорят в комментариях, делают мемы, нарезки.</li>
+        <li>Не имели в жизни сильной мужской ролевой модели.</li>
+        <li>Часто живут с мамой или после переезда чувствуют себя потерянно.</li>
+        <li>Сексуальный опыт минимален или травматичен.</li>
+        <li>Цифровое поколение — большую часть жизни проводят у экранов.</li>
+      </ul>
+
+      <h5>Главный триггер</h5>
+      <p>Боль одиночества, ощущение «я лох», отсутствие будущего, чувство «я не дотягиваю до настоящего мужика».</p>
+
+      <h5>Роль в воронке проекта</h5>
+      <p>Мотор виральности. На них зарабатывать напрямую сложно, но они создают информационную волну, на которой въезжают платёжеспособные сегменты. Главная задача с этим ядром — не извлечение прибыли, а максимальный охват и распространение.</p>
+
+      <h5>Что покупают</h5>
+      <ul class="styled">
+        <li>Клуб Прайд 2 490 ₽/мес (часть из них).</li>
+        <li>Максимум один-два дешёвых интенсива.</li>
+      </ul>
+    </div>
+
+    <div class="core-card">
+      <div class="core-num">Ядро № 02</div>
+      <h3>Зависшие середняки</h3>
+      <div class="core-age">Мужчины 25–38 лет</div>
+      <p>Главный денежный сегмент проекта. Это люди, которые уже что-то заработали, у которых есть деньги — и которые уже осознали, что что-то не так.</p>
+
+      <h5>Характеристики</h5>
+      <ul class="styled">
+        <li>Работают, что-то зарабатывают: 60–200 тыс ₽.</li>
+        <li>Имеют образование, часто высшее, иногда несколько.</li>
+        <li>Уже пробовали себя в чём-то — карьера, бизнес, отношения.</li>
+        <li>Часто женаты или в долгих отношениях, многие после первого развода.</li>
+        <li>Имеют одного-двух детей или планируют.</li>
+        <li>Застряли: либо в отношениях бардак, либо карьера упёрлась в потолок, либо «я делаю всё правильно, но всё равно несчастен».</li>
+        <li>Боль уже осознанная — они понимают, что что-то не так, и активно ищут решение.</li>
+      </ul>
+
+      <h5>Главный триггер</h5>
+      <p>«Я не там, где должен быть в свои годы». Сравнение со сверстниками, ощущение упущенного времени, страх повторить судьбу отца или старшего поколения.</p>
+
+      <h5>Роль в воронке проекта</h5>
+      <p>Основной денежный поток. Высокая конверсия в платные продукты, высокая лояльность, активные участники сообщества.</p>
+
+      <h5>Что покупают</h5>
+      <ul class="styled">
+        <li>Клуб Прайд.</li>
+        <li>Короткие интенсивы уровня «Охотник».</li>
+        <li>Флагманскую годовую программу «Доминант».</li>
+        <li>Иногда мастермайнд «Альфа», ближе к старшей части ядра.</li>
+        <li>Физические продукты: парфюм, одежда, аксессуары.</li>
+      </ul>
+    </div>
+
+    <div class="core-card">
+      <div class="core-num">Ядро № 03</div>
+      <h3>Состоявшиеся, но пустые</h3>
+      <div class="core-age">Мужчины 38–55 лет</div>
+      <p>Бизнес есть, деньги есть, но смыслов нет. Это самые крупные чеки проекта.</p>
+
+      <h5>Характеристики</h5>
+      <ul class="styled">
+        <li>Собственный бизнес или топ-позиция в найме, доход 300 тыс — несколько миллионов ₽/мес.</li>
+        <li>Часто после развода или второй брак.</li>
+        <li>Дети выросли и не общаются, или, наоборот, маленькие дети от молодой жены.</li>
+        <li>Кризис среднего возраста: «я добился, и что?»</li>
+        <li>Тело сдаёт: лишний вес, давление, спина, сон, низкое либидо.</li>
+        <li>Социально успешны, но внутренне опустошены.</li>
+        <li>Уже прошли несколько коучей, тренингов, психологов — стали скептичными.</li>
+      </ul>
+
+      <h5>Главный триггер</h5>
+      <p>Смысл, наследие, «зачем всё это». Что после меня останется. Кто я как мужчина, а не как функция.</p>
+
+      <h5>Роль в воронке проекта</h5>
+      <p>Самые крупные чеки. Их меньше всего по количеству, но они приносят непропорционально большую долю выручки. Источник кейсов и социальных доказательств для всего проекта.</p>
+
+      <h5>Что покупают</h5>
+      <ul class="styled">
+        <li>Мастермайнды «Альфа».</li>
+        <li>Inner Circle «Вожак Прайда».</li>
+        <li>Личные сессии с экспертом.</li>
+        <li>Ретриты, выездные поездки, охота, рыбалка.</li>
+        <li>Премиум-физические продукты: часы, парфюм лимитированной серии, кожа, аксессуары.</li>
+      </ul>
+    </div>
+
+    <h3>Распределение ресурсов по ядрам</h3>
+    <p>Контентная стратегия должна одновременно обслуживать все три ядра, но с разной интенсивностью.</p>
+
+    <table class="matrix">
+      <thead>
+        <tr>
+          <th>Ядро</th>
+          <th>Основной контент</th>
+          <th>Точка входа</th>
+          <th>Главный апселл</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Потерянные пацаны</td>
+          <td>Короткие нарезки в Reels, Shorts, TikTok</td>
+          <td>Клуб Прайд</td>
+          <td>Охотник (интенсивы)</td>
+        </tr>
+        <tr>
+          <td>Зависшие середняки</td>
+          <td>Подкасты, разборы, эфиры клуба</td>
+          <td>Клуб Прайд или сразу Охотник</td>
+          <td>Доминант (флагман)</td>
+        </tr>
+        <tr>
+          <td>Состоявшиеся, но пустые</td>
+          <td>Длинные интервью, статусные выходы, лекции</td>
+          <td>Доминант или сразу Альфа</td>
+          <td>Вожак Прайда</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ===== TAB 4: ПОЗИЦИОНИРОВАНИЕ ===== -->
+  <section class="tab-content" id="positioning">
+    <span class="section-eyebrow">04 / Позиционирование и шапки</span>
+    <h1 class="section-title">Как мы представляемся</h1>
+    <p class="section-lead">Позиционирование проекта Pride и личного бренда Жданова работает по двухслойной модели: пафосный поэтичный крючок в шапке социальной сети, развёрнутые регалии — на лендинге и в био. Так делали Маркарян и Тейт, эта механика проверена.</p>
+
+    <h3>Главная философия Pride</h3>
+    <div class="card">
+      <p><span class="strong">Pride</span> в нашей системе — это львиный прайд. Стая. Иерархия. Охотничья группа. Защита территории. Pride по-английски одновременно означает «гордость» — двойной смысл работает на образованного читателя.</p>
+      <p>В основе всей риторики Pride лежит концепция <span class="strong">пищевой цепочки</span>: в мире есть хищники и есть добыча. Каждый мужчина в любой момент жизни находится в одной из двух ролей. Мы помогаем перейти из роли добычи в роль хищника.</p>
+      <p>Этот образ даёт нам готовую фабрику контента на годы: каждый тейк, ролик, эфир можно строить вокруг вопроса «ты сейчас кто — добыча или хищник?». Это и есть наш центральный нерв.</p>
+    </div>
+
+    <blockquote class="tezis">
+      Хищник. Не добыча. Pride учит разнице.
+    </blockquote>
+
+    <h3>Шапка Telegram-канала Жданова</h3>
+    <p>Главная публичная социальная сеть. Шапка работает как посвящение, не как визитка.</p>
+
+    <div class="shapka">
+      <div class="platform">Вариант шапки Telegram</div>
+      <div class="preview">
+        <div class="name">Сергей Жданов | Вожак Pride</div>
+        <div class="bio-line">Был никем. Стал тем, кого боятся, уважают и слушают.<br>Пока ты ноешь — я строю свою жизнь и ресторанную империю.<br><br><strong>Клуб Pride — для настоящих мужчин.</strong><br>→ лист ожидания</div>
+      </div>
+    </div>
+
+    <h3>Разбор: какие приёмы здесь работают</h3>
+
+    <div class="formula-card">
+      <div class="formula-num">Приём 01</div>
+      <h5>Дательный падеж в шапке (модель Маркаряна)</h5>
+      <p>Шапка как посвящение, не как описание. «Для настоящих мужчин» — это обращение к читателю, который мысленно подставляет себя в роль. Это «тебе, если ты такой», а не «вот кто я».</p>
+    </div>
+
+    <div class="formula-card">
+      <div class="formula-num">Приём 02</div>
+      <h5>Самоописание через арку, не через должность</h5>
+      <p>Маркарян писал «Свободному и сильному». Тейт писал «4-time world champion». У нас в шапке — «Пока ты ноешь — я строю свою жизнь и ресторанную империю». Это движение и противопоставление, а не статика. Движение продаёт сильнее.</p>
+    </div>
+
+    <div class="formula-card">
+      <div class="formula-num">Приём 03</div>
+      <h5>Антагонизм встроенный, не прямой</h5>
+      <p>«Пока ты ноешь — я строю» — это бьёт в самого читателя, его лично, не во внешнюю группу. Слушатель обижается на правду о себе, а не на нападение на «других». Это и виральнее, и безопаснее.</p>
+    </div>
+
+    <div class="formula-card">
+      <div class="formula-num">Приём 04</div>
+      <h5>Регалии раскрываются на втором экране</h5>
+      <p>В шапке социалки никаких цифр и регалий — только пафос и образ. Цифры (9 ресторанов, миллиард оборота, топ-100) идут только на лендинге, в раскрытом био и в продающих текстах.</p>
+    </div>
+  </section>
+
+
+  <!-- ===== TAB 6: ИЕРАРХИЯ PRIDE ===== -->
+  <section class="tab-content" id="products">
+    <span class="section-eyebrow">05 / Продукты и иерархия</span>
+    <h1 class="section-title">Шесть рангов Pride</h1>
+    <p class="section-lead">В классическом инфобизе люди покупают курс. В Pride они покупают ранг — место в социальной иерархии стаи. Содержание идёт бонусом к рангу. Это снимает ценовую конкуренцию и создаёт пожизненное членство.</p>
+
+    <div class="card">
+      <h4>Главный принцип: ранг важнее курса</h4>
+      <p>Когда человек платит за «курс по дисциплине», он сравнивает цены с другими курсами по дисциплине. Когда он платит за то, чтобы стать <span class="strong">Охотником</span> — у него <span class="strong">нет аналогов на рынке</span>, потому что Охотник существует только в Pride. Это снимает ценовую конкуренцию полностью.</p>
+      <p>Каждый ранг даёт три вещи, которые курс не даёт:</p>
+      <ul class="styled">
+        <li><span class="strong">Видимость для других.</span> В чатах, на мероприятиях, в нашивках, в обращениях — Охотник видит, что он Охотник, а вокруг есть участники Клуба Прайд и Доминанты. Это создаёт ежедневное напоминание о статусе и стимул к росту.</li>
+        <li><span class="strong">Сравнение с собой прошлым.</span> «Год назад я был Молодым Львом, сейчас Охотник» — это и есть та трансформация, за которую люди платят.</li>
+        <li><span class="strong">Социальное давление к апгрейду.</span> Когда твой кореш в чате стал Доминантом, а ты всё ещё Охотник — это работает сильнее, чем любая рассылка с прогревом.</li>
+      </ul>
+    </div>
+
+    <h3>Иерархия в полной версии</h3>
+    <p>Шесть уровней. Каждый ранг даёт следующий шаг вверх в социальной иерархии стаи и в работе над собой.</p>
+
+    <div class="rank-row r0">
+      <div class="rank-num">00</div>
+      <div class="rank-content">
+        <h3>Львёнок</h3>
+        <span class="rank-label">Уровень 0 / Бесплатный подписчик</span>
+        <p><span class="strong">Что это:</span> подписчик публичных каналов — Telegram, YouTube, Instagram, ВК, TikTok.</p>
+        <p><span class="strong">Зачем нужен:</span> огромная пирамида в основании. Из Львят растёт всё остальное.</p>
+        <p><span class="strong">Как обращаются:</span> никак специально, просто «братья» в общих обращениях.</p>
+        <p><span class="strong">Цель уровня:</span> конверсия в Клуб Прайд. Каждый Львёнок должен системно получать стимулы к подписке на платный клуб.</p>
+      </div>
+    </div>
+
+    <div class="rank-row r1">
+      <div class="rank-num">01</div>
+      <div class="rank-content">
+        <h3>Клуб Прайд</h3>
+        <span class="rank-label">Уровень 1 / Базовый клуб</span>
+        <p><span class="strong">Стоимость:</span> 2 490 ₽ в месяц.</p>
+        <p><span class="strong">Что это:</span> базовый платный клуб. Точка входа в Pride.</p>
+
+        <h5>Что внутри</h5>
+        <ul class="styled">
+          <li>Закрытый Telegram-канал с эфирами Жданова два раза в неделю.</li>
+          <li>Библиотека прошлых эфиров и материалов.</li>
+          <li>Чат для общения между участниками Клуба Прайд.</li>
+          <li>Ежемесячный «Большой разбор» — Жданов в прямом эфире отвечает на вопросы участников.</li>
+          <li>Знак отличия: значок Клуба Прайд рядом с ником в чатах. Это первое физическое проявление иерархии, которое видят все.</li>
+        </ul>
+
+        <h5>Психология уровня</h5>
+        <p>«Я зашёл. Я внутри. Я начал». Достаточно дёшево, чтобы решиться, но не настолько дёшево, чтобы относиться без уважения.</p>
+
+        <h5>Целевая аудитория</h5>
+        <p>Все три ядра, но особенно ядро 1 (16–25 лет) и младшая часть ядра 2 (25–32).</p>
+
+        <h5>Цель уровня</h5>
+        <p>Удержание шесть и более месяцев. Конверсия в Охотника.</p>
+      </div>
+    </div>
+
+    <div class="rank-row r2">
+      <div class="rank-num">02</div>
+      <div class="rank-content">
+        <h3>Охотник</h3>
+        <span class="rank-label">Уровень 2 / Прикладные интенсивы</span>
+        <p><span class="strong">Что это:</span> прикладные интенсивы по конкретным темам. Это уже не клуб, а обучение. Линейка из нескольких продуктов в год.</p>
+
+        <h5>Что внутри — линейка интенсивов на год</h5>
+        <ul class="styled">
+          <li><span class="strong">«Охота на деньги»</span> — заработок, переговоры, торг, цена за свою работу. 6 недель.</li>
+          <li><span class="strong">«Охота на форму»</span> — тело, режим, тестостерон без БАДов, дисциплина. 90 дней.</li>
+          <li><span class="strong">«Охота на хаос»</span> — навести порядок в делах, времени, голове. 4 недели.</li>
+          <li><span class="strong">«Охота на женщину»</span> — отношения, брак, разводы. С патриотической рамкой, без мизогинии. 6 недель.</li>
+        </ul>
+        <p>Каждый интенсив заточен под одну боль и даёт измеримый результат за конкретный срок. Это критично — Охотник должен видеть свою добычу.</p>
+
+        <h5>Знаки отличия</h5>
+        <ul class="styled">
+          <li>Статус «Охотник» в системе чатов и на мероприятиях.</li>
+          <li>Отдельный чат для Охотников — закрытый от участников Клуба Прайд.</li>
+          <li>Доступ к более глубоким эфирам Жданова.</li>
+          <li>Право задавать вопросы на больших разборах с приоритетом.</li>
+          <li>Физический браслет с символикой Pride.</li>
+        </ul>
+
+        <h5>Психология уровня</h5>
+        <p>«Я уже не просто слушатель — я учусь и применяю. Я работаю над собой по-серьёзному».</p>
+
+        <h5>Целевая аудитория</h5>
+        <p>Костяк ядра 2 (28–38 лет).</p>
+
+        <h5>Цель уровня</h5>
+        <p>Прохождение двух-трёх интенсивов за год. Конверсия в Доминанта.</p>
+      </div>
+    </div>
+
+    <div class="rank-row r3">
+      <div class="rank-num">03</div>
+      <div class="rank-content">
+        <h3>Доминант</h3>
+        <span class="rank-label">Уровень 3 / Флагман</span>
+        <p><span class="strong">Что это:</span> главная годовая программа проекта. Сердце монетизации.</p>
+
+        <h5>Что внутри</h5>
+        <ul class="styled">
+          <li>Большая трансформационная программа на 10–12 месяцев.</li>
+          <li>12 модулей: дело, деньги, тело, женщина, дети, отец, состояние, наследие, друзья, страх, риск, смысл.</li>
+          <li>Еженедельные эфиры Жданова именно для Доминантов.</li>
+          <li>Групповые разборы по 15–20 человек с обратной связью лично от Жданова.</li>
+          <li>4 живые офлайн-встречи в год — двухдневные интенсивы в Москве, Сочи, Санкт-Петербурге.</li>
+          <li>Отдельный закрытый чат Доминантов (только для них).</li>
+          <li>Личный наставник из числа выпускников прошлого потока — модель спонсорства старшего по рангу.</li>
+        </ul>
+
+        <h5>Знаки отличия</h5>
+        <ul class="styled">
+          <li>Статус «Доминант», особая отметка в чатах.</li>
+          <li>Отдельный дресс-код на встречах.</li>
+          <li>Доступ ко всем мероприятиям Pride первого и второго уровня.</li>
+          <li>Физический атрибут: часы простой серии с символикой Pride, кольцо, карточка участника.</li>
+        </ul>
+
+        <h5>Психология уровня</h5>
+        <p>«Я уже не учусь — я строю себя по системе. Я в кругу таких же серьёзных мужиков. Меня видят, и со мной считаются».</p>
+
+        <h5>Целевая аудитория</h5>
+        <p>Верхняя часть ядра 2 (32–40) и младшая часть ядра 3 (38–45).</p>
+
+        <h5>Цель уровня</h5>
+        <p>Удержание на год. Конверсия в Альфу.</p>
+      </div>
+    </div>
+
+    <div class="rank-row r4">
+      <div class="rank-num">04</div>
+      <div class="rank-content">
+        <h3>Альфа</h3>
+        <span class="rank-label">Уровень 4 / Мастермайнд</span>
+        <p><span class="strong">Что это:</span> закрытая мастермайнд-группа узкого круга.</p>
+
+        <h5>Что внутри</h5>
+        <ul class="styled">
+          <li>Группа 12–20 человек, не больше.</li>
+          <li>Личное и регулярное участие Жданова — групповые разборы каждые две недели, возможность личного звонка.</li>
+          <li>6 живых выездных сессий по 2–3 дня в году.</li>
+          <li>Деловой нетворкинг внутри группы — отдельный денежный пласт. Участники начинают делать совместные проекты, помогают друг другу в бизнесе. Это окупает участие быстрее, чем любая программа.</li>
+          <li>Личный консультант из команды Жданова на каждого Альфу — для решения конкретных задач между встречами.</li>
+          <li>Доступ к личным связям Жданова — рестораторы, инвесторы, чиновники, силовики, ветераны СВО, спортсмены.</li>
+        </ul>
+
+        <h5>Знаки отличия</h5>
+        <ul class="styled">
+          <li>Статус «Альфа».</li>
+          <li>Лимитированный физический атрибут — кольцо-печатка с символикой Pride.</li>
+          <li>Часы лимитированной серии.</li>
+          <li>Парфюм Pride в личной коробке.</li>
+          <li>Право быть наставником Доминантов.</li>
+        </ul>
+
+        <h5>Психология уровня</h5>
+        <p>«Я в ближнем круге. Я часть элиты Pride. Меня знает сам Жданов лично».</p>
+
+        <h5>Целевая аудитория</h5>
+        <p>Ядро 3 (40–55 лет), состоявшиеся предприниматели и топ-менеджеры.</p>
+
+        <h5>Цель уровня</h5>
+        <p>Удержание два-три года. Конверсия в Вожака.</p>
+      </div>
+    </div>
+
+    <div class="rank-row r5">
+      <div class="rank-num">05</div>
+      <div class="rank-content">
+        <h3>Вожак Прайда</h3>
+        <span class="rank-label">Уровень 5 / Ближний круг</span>
+        <p><span class="strong">Что это:</span> личный круг Жданова. Высшая ступень.</p>
+
+        <h5>Что внутри</h5>
+        <ul class="styled">
+          <li>6–8 человек максимум. Жёсткий отбор лично Ждановым.</li>
+          <li>Личные сессии с Ждановым по запросу, не по расписанию.</li>
+          <li>Закрытые ретриты: охота на Алтае, рыбалка на Камчатке, баня, мужицкие поездки в стиле «настоящие приключения».</li>
+          <li>Доступ к семейному кругу Жданова — встречи с участием жён, детей, личных историй.</li>
+          <li>Совместные инвестпроекты — здесь Жданов и Вожаки становятся партнёрами в бизнесе. Это уже не курс, это деловые отношения.</li>
+        </ul>
+
+        <h5>Знаки отличия</h5>
+        <ul class="styled">
+          <li>Статус «Вожак Прайда».</li>
+          <li>Лимитированная серия физических атрибутов: часы с гравировкой, нож от мастера, парфюм-капсула под имя.</li>
+          <li>Это наследственные вещи, которые остаются у клиента навсегда.</li>
+        </ul>
+
+        <h5>Психология уровня</h5>
+        <p>«Я не клиент Жданова — я его круг. Мы вместе».</p>
+
+        <h5>Цель уровня</h5>
+        <p>Долгосрочное удержание (5+ лет). Трансляция статуса наружу — кейсы Вожаков становятся флагманскими историями, к которым стремятся все ниже по иерархии.</p>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <h3>Дополнительные элементы системы рангов</h3>
+
+    <div class="card">
+      <h4>Возвратная иерархия</h4>
+      <p>Если человек не платит — он не «выбывает», он спускается на уровень ниже. Это критично с точки зрения психологии: страх потерять статус сильнее, чем желание его получить.</p>
+      <p>Был Охотник, не продлил — упал в Клуб Прайд. Был Доминант — упал в Охотника. Это создаёт давление платить, чтобы удержаться. Та же механика, что в платных подписках Discord-серверов и игровых гильдиях, и она доказанно работает.</p>
+    </div>
+
+    <div class="card">
+      <h4>Боковые ветви для разных тем</h4>
+      <p>Внутри одного ранга могут быть специализации, по аналогии с подразделениями. Например, Охотник может специализироваться в:</p>
+      <ul class="styled">
+        <li>«Охотник на деньги» — финансовая ветка.</li>
+        <li>«Охотник на форму» — телесная ветка.</li>
+        <li>«Охотник на хаос» — продуктивность и порядок.</li>
+        <li>«Охотник на женщину» — отношения и семья.</li>
+      </ul>
+      <p>Это даёт дополнительные апселлы внутри одного уровня. Человек может купить не один интенсив, а три, потому что хочет коллекционировать специализации.</p>
+    </div>
+
+    <div class="card">
+      <h4>Ритуалы перехода между рангами</h4>
+      <p>Каждый переход с уровня на уровень — это обряд посвящения. Не «прошёл курс — получил доступ», а церемония.</p>
+      <ul class="styled">
+        <li><span class="strong">Клуб Прайд → Охотник:</span> первая офлайн-встреча, рукопожатие с Ждановым, вручение браслета.</li>
+        <li><span class="strong">Охотник → Доминант:</span> двухдневное офлайн-посвящение с физическими испытаниями (марш-бросок, баня, экзамен по пройденному).</li>
+        <li><span class="strong">Доминант → Альфа:</span> личное собеседование с Ждановым, ужин с действующими Альфами, голосование группы.</li>
+        <li><span class="strong">Альфа → Вожак:</span> персональное приглашение от Жданова, выезд на закрытый ретрит, церемония вступления.</li>
+      </ul>
+      <p>Ритуалы создают эмоциональную привязку, которую не создаёт никакой контент. Человек помнит свой день вступления в Pride всю жизнь. И рассказывает другим.</p>
+    </div>
+
+    <div class="card">
+      <h4>Выпуск из Pride невозможен</h4>
+      <p>Важная философская точка: из Pride не выпускаются. Никаких «получил диплом и до свидания». Человек остаётся в стае навсегда, просто перемещается по рангам. Это создаёт ощущение пожизненного членства, а не временного обучения.</p>
+    </div>
+  </section>
+
+  <!-- ===== TAB 7: ФИЗИЧЕСКИЕ ПРОДУКТЫ ===== -->
+  <section class="tab-content" id="physical">
+    <span class="section-eyebrow">06 / Физические продукты Pride</span>
+    <h1 class="section-title">Физическая линейка</h1>
+    <p class="section-lead">Параллельный денежный поток и точки физического присутствия проекта в жизни клиента. Запуск физических продуктов — со второго года, когда есть инфраструктура и разогретая база.</p>
+
+    <div class="card">
+      <h4>Зачем физические продукты вообще нужны</h4>
+      <p>Они работают одновременно на трёх уровнях.</p>
+      <ul class="styled">
+        <li><span class="strong">Прямая монетизация.</span> Высокомаржинальные товары с понятной экономикой.</li>
+        <li><span class="strong">Вирусный маркетинг.</span> Человек носит парфюм или одежду — его спрашивают — он рассказывает. Бесплатное продвижение.</li>
+        <li><span class="strong">Психологическое закрепление статуса.</span> Атрибут уровня (кольцо Альфы, часы Вожака) физически фиксирует ранг и привязывает клиента к проекту.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h4>Парфюм и ароматы</h4>
+      <p>Запах — самый сильный триггер маскулинности. Рынок мужского парфюма в России практически без сильных брендов с историей и смыслом. Это огромная незанятая ниша.</p>
+      <h5>Линейка</h5>
+      <ul class="styled">
+        <li>3–5 ароматов в линейке. У каждого своё имя-смысл, привязанное к рангам Pride.</li>
+        <li>Партнёрство с парфюмерной лабораторией (Грасс или российские производители).</li>
+        <li>Своя упаковка, своя легенда у каждого аромата.</li>
+        <li>Лимитированный аромат для Альф и Вожаков — недоступен в публичной продаже.</li>
+      </ul>
+      <h5>Маржа и чек</h5>
+      <p>Маржа на парфюме традиционно 500–1000%. Чек 8–25 тыс ₽ за флакон.</p>
+      <h5>Стратегическое значение</h5>
+      <p>Топовый по марже физический продукт в нише. При правильной подаче зайдёт в любой ранг.</p>
+    </div>
+
+    <div class="card">
+      <h4>Ножи</h4>
+      <p>Очень мужская тема. Эмоциональная привязанность к вещи у мужиков на ножах огромная.</p>
+      <h5>Что предлагаем</h5>
+      <ul class="styled">
+        <li>Нож от мастера с гравировкой Pride.</li>
+        <li>Мультитул.</li>
+      </ul>
+      <p>Партнёрство с российскими ножовщиками (Кизляр, частные мастера).</p>
+      <h5>Маржа и чек</h5>
+      <p>Чек 5–25 тыс ₽.</p>
+    </div>
+
+    <div class="card">
+      <h4>Одежда и обувь Pride</h4>
+      <p>Не футболка с принтом, а серьёзная мужская одежда: рубашки, пиджаки, кашемировые свитера, обувь, ремни.</p>
+      <h5>Линейка</h5>
+      <ul class="styled">
+        <li>Базовая капсула Клуба Прайд: худи, футболка, кепка с символикой.</li>
+        <li>Деловая капсула «Доминанта»: рубашки, кашемир, кожаные ремни.</li>
+        <li>Премиум-капсула «Альфы и Вожака»: костюмы под заказ, обувь ручной работы.</li>
+      </ul>
+      <p>Партнёрство с уже существующим российским производителем, под лейблом Pride и с особым кроем.</p>
+      <h5>Маржа и чек</h5>
+      <p>Чек 15–80 тыс ₽ за вещь. На капсульной одежде маржа умеренная, на премиум — высокая.</p>
+    </div>
+
+    <div class="card">
+      <h4>Мерч начального уровня</h4>
+      <p>Для участников Клуба Прайд и Львят — недорогие атрибуты принадлежности.</p>
+      <ul class="styled">
+        <li>Худи с символикой Pride.</li>
+        <li>Футболки с символикой.</li>
+        <li>Кепки.</li>
+        <li>Шопперы.</li>
+        <li>Стикерпаки и значки.</li>
+      </ul>
+      <p>Маржа высокая. Главная задача — не заработать, а создать видимость бренда в офлайне.</p>
+    </div>
+
+    <div class="card">
+      <h4>Кожаные аксессуары</h4>
+      <ul class="styled">
+        <li>Портфели и сумки.</li>
+        <li>Кошельки.</li>
+        <li>Ежедневники в кожаных обложках.</li>
+        <li>Обложки на паспорт.</li>
+        <li>Ключницы.</li>
+        <li>Ремни.</li>
+      </ul>
+      <p>Хорошая русская кожа, ручная работа, гравировка с символикой Pride. Чек 10–40 тыс ₽. Высокая маржа, повторные покупки на подарки родственникам и партнёрам.</p>
+    </div>
+
+    <div class="card">
+      <h4>Книга от Жданова</h4>
+      <p>Бумажная книга — не для прямой монетизации, а как сильнейший лид-магнит и инструмент легитимации. Эксперт с книгой воспринимается на порядок серьёзнее, чем эксперт без книги.</p>
+      <ul class="styled">
+        <li>Аудиоверсия от самого Жданова.</li>
+        <li>Подарочное издание с символикой Pride — для Альф и Вожаков.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h4>Ежедневник Pride</h4>
+      <p>Физический ежедневник с разметкой по системе Pride: утренние ритуалы, цели на неделю, разбор недели по пятницам, журналирование рангов.</p>
+      <ul class="styled">
+        <li>Чек 3–8 тыс ₽.</li>
+        <li>Ежегодное переиздание — повторная покупка каждый год.</li>
+        <li>Связан с обучающим контентом проекта.</li>
+        <li>Простой в производстве, высокая маржа.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h4>Поездки и впечатления</h4>
+      <p>На границе с инфопродуктом, но физически осязаемое. Создаёт самые сильные клиентские истории и видеоконтент.</p>
+      <ul class="styled">
+        <li>Охота (легальные формы охоты в России).</li>
+        <li>Рыбалка.</li>
+        <li>Баня и парение.</li>
+        <li>Выезд на полигон со стрельбой.</li>
+        <li>Кулинарный мужской уикенд.</li>
+        <li>Поход.</li>
+      </ul>
+      <p>Чек 50–300 тыс ₽ за человека. Маржа высокая. Для Доминантов и выше.</p>
+    </div>
+
+    <div class="card">
+      <h4>БАДы и спортпит</h4>
+      <p>Запуск через 18–24 месяца, когда есть инфраструктура. Обязательно с лабораторными протоколами и сертификацией.</p>
+      <ul class="styled">
+        <li>Линейка для тестостерона (без гормонов).</li>
+        <li>Витамины и микроэлементы.</li>
+        <li>Спортпит.</li>
+        <li>Адаптогены.</li>
+      </ul>
+      <p>На первом этапе — партнёрки с проверенными брендами. Свой бренд — только когда отстроена инфраструктура и есть юридическое прикрытие.</p>
+    </div>
+
+    <h3>Приоритет запуска физических продуктов</h3>
+    <ol class="styled">
+      <li><span class="strong">Парфюм</span> (один аромат стартом, потом линейка) — самый высокомаржинальный и эмоциональный продукт.</li>
+      <li><span class="strong">Ежедневник Pride</span> — самый дешёвый в производстве и связан с обучающим контентом.</li>
+      <li><span class="strong">Капсула одежды</span> (3–5 вещей) — самый сильный визуальный маркер.</li>
+      <li><span class="strong">Книга</span> — лид-магнит и инструмент легитимации.</li>
+      <li><span class="strong">Кожаные аксессуары и мерч</span> — параллельно к одежде.</li>
+      <li><span class="strong">Ножи</span> — со второго года.</li>
+      <li><span class="strong">БАДы и выезды</span> — на третий год, когда есть инфраструктура.</li>
+    </ol>
+
+    <div class="card">
+      <p>Это даёт три точки физического присутствия проекта в жизни клиента на самом старте: на коже (парфюм), в руках каждый день (ежедневник), в гардеробе (одежда). Дальше — расширение в часы, кожу, ножи и выезды.</p>
+    </div>
+  </section>
+
+
+  <footer>
+    <div class="logo-small">PRIDE</div>
+    <div>Рабочий дашборд проекта · Версия 1.0 · Документ для внутреннего пользования команды</div>
+  </footer>
+
+</div>
+
+<script>
+  // Tab switching
+  const tabBtns = document.querySelectorAll('.tab-btn');
+  const tabContents = document.querySelectorAll('.tab-content');
+
+  tabBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.tab;
+
+      tabBtns.forEach(b => b.classList.remove('active'));
+      tabContents.forEach(c => c.classList.remove('active'));
+
+      btn.classList.add('active');
+      document.getElementById(target).classList.add('active');
+
+      // Scroll to top of section
+      window.scrollTo({ top: document.querySelector('nav.tabs').offsetTop - 20, behavior: 'smooth' });
+    });
+  });
+</script>
+
+</body>
+</html>
